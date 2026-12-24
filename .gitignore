@@ -22,3 +22,6 @@ build-release/
 *.stylecheck
 generated.*.ld
 .gdb_history
+
+# EEPROM dumps are data, not build output
+!data/eeprom/*.bin
