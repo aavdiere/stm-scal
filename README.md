@@ -43,7 +43,7 @@ make flash-stlink   # ST-Link (st-flash)
 
 ## EEPROM tools
 
-`tools/` has two Python scripts for the calibration data EEPROM (install the dependencies with `pip install -r tools/requirements.txt`):
+`tools/` has three Python scripts for the calibration data EEPROM (install the dependencies with `pip install -r tools/requirements.txt`):
 
 ```bash
 # Read the EEPROM of a connected module over USB and save it as a raw image
@@ -52,9 +52,12 @@ tools/read_eeprom.py -o module.bin -s 1M
 # Parse an image: print the header and the stored configurations,
 # optionally write every standard as a Touchstone file
 tools/eeprom.py module.bin --touchstone module-standards/
+
+# Write an image to the SCal's SPI flash, back up the old contents and verify
+tools/write_eeprom.py module.bin --backup old.bin
 ```
 
-`read_eeprom.py` stops on its own at the end of the data; `-s` sets the most it reads (default 64k). On Linux, reading needs access to the USB device: run it as root or add a udev rule for the module's vendor and product ID. `eeprom.py` can also be imported to build new images (`EEPROM.to_file`). Example images are in [`data/eeprom`](data/eeprom).
+`read_eeprom.py` stops on its own at the end of the data; `-s` sets the most it reads (default 64k). On Linux, reading needs access to the USB device: run it as root or add a udev rule for the module's vendor and product ID. `eeprom.py` can also be imported to build new images (`EEPROM.to_file`). `write_eeprom.py` finds the SCal by the USB IDs in `src/usb.c`; pass `--vid`/`--pid` if your build uses others. Images must fit the 256 KiB flash. Example images are in [`data/eeprom`](data/eeprom).
 
 ## License
 
