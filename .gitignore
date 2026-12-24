@@ -25,3 +25,6 @@ generated.*.ld
 
 # EEPROM dumps are data, not build output
 !data/eeprom/*.bin
+
+# Python
+__pycache__/

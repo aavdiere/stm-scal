@@ -41,11 +41,26 @@ make flash-jlink    # J-Link (JLinkExe)
 make flash-stlink   # ST-Link (st-flash)
 ```
 
+## EEPROM tools
+
+`tools/` has two Python scripts for the calibration data EEPROM (install the dependencies with `pip install -r tools/requirements.txt`):
+
+```bash
+# Read the EEPROM of a connected module over USB and save it as a raw image
+tools/read_eeprom.py -o module.bin -s 1M
+
+# Parse an image: print the header and the stored configurations,
+# optionally write every standard as a Touchstone file
+tools/eeprom.py module.bin --touchstone module-standards/
+```
+
+`read_eeprom.py` stops on its own at the end of the data; `-s` sets the most it reads (default 64k). On Linux, reading needs access to the USB device: run it as root or add a udev rule for the module's vendor and product ID. `eeprom.py` can also be imported to build new images (`EEPROM.to_file`). Example images are in [`data/eeprom`](data/eeprom).
+
 ## License
 
 Copyright (C) 2026 Achim Vandierendonck
 
-This firmware is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 (GPL-3.0-only), see [LICENSE](LICENSE). It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+This project (firmware and tools) is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 (GPL-3.0-only), see [LICENSE](LICENSE). It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 For use under other terms, such as in a closed-source product, contact the author for a commercial license.
 
