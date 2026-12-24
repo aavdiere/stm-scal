@@ -1,0 +1,52 @@
+# stm-scal
+
+Firmware for SCal, a switched calibration kit for vector network analyzers. It runs on an STM32F042K6 and is built on [libopencm3](https://github.com/libopencm3/libopencm3).
+
+The firmware:
+
+- enumerates over USB (crystal-less, HSI48 trimmed to the USB SOF) and answers the vendor requests the VNA software uses to select calibration standards and read the module's characterization data
+- drives the RF switch control lines (`src/switch.c`)
+- stores the characterization data in an external SPI flash (`src/spi_flash.c`, `src/eeprom.c`)
+- monitors the heater temperature through the ADC and reports readiness with the status LEDs (`src/analog.c`, `src/status.c`, `src/led.c`)
+
+## Prerequisites
+
+- [Arm GNU Toolchain](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads) (`arm-none-eabi-gcc`)
+- CMake and GNU Make
+- A J-Link or ST-Link probe for flashing
+
+## Building
+
+```bash
+git clone --recurse-submodules git@github.com:aavdiere/stm-scal.git
+cd stm-scal
+
+# Build libopencm3 (only the STM32F0 target is needed)
+make -C vendor/libopencm3 TARGETS=stm32/f0
+
+# Build the firmware: build-release/stm-scal.{elf,bin,hex}
+make
+```
+
+`DEVICE` and `BUILD_TYPE` can be overridden on the command line, e.g. `make BUILD_TYPE=Debug`.
+
+## USB vendor and product ID
+
+The USB IDs in `src/usb.c` (`USB_VID`, `USB_PID`) are placeholders: `0x1209:0x0001`, the [pid.codes](https://pid.codes/1209/0001/) test ID, which is meant for private testing only. Host software only recognizes the module by the IDs it expects. Set them to those IDs in your local build. Don't publish or distribute firmware that uses a vendor ID you don't own.
+
+## Flashing
+
+```bash
+make flash-jlink    # J-Link (JLinkExe)
+make flash-stlink   # ST-Link (st-flash)
+```
+
+## License
+
+Copyright (C) 2026 Achim Vandierendonck
+
+This firmware is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 (GPL-3.0-only), see [LICENSE](LICENSE). It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+For use under other terms, such as in a closed-source product, contact the author for a commercial license.
+
+libopencm3, in `vendor/libopencm3`, is licensed separately under the LGPL-3.0.

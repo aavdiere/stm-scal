@@ -1,0 +1,52 @@
+{
+    "version": "0.2.0",
+    "projectName": "stm-scal",
+    "configurations": [
+        {
+            "name": "JLink: Debug",
+            "cwd": "${workspaceFolder}",
+            "executable": "${command:cmake.launchTargetPath}",
+            "servertype": "jlink",
+            "request": "launch",
+            "type": "cortex-debug",
+            "device": "STM32F042K6",
+            "runToEntryPoint": "main",
+            "interface": "swd",
+            "showDevDebugOutput": "none"
+        },
+        {
+            "name": "JLink: Attach",
+            "cwd": "${workspaceFolder}",
+            "executable": "${command:cmake.launchTargetPath}",
+            "servertype": "jlink",
+            "request": "attach",
+            "type": "cortex-debug",
+            "device": "STM32F042K6",
+            "interface": "swd",
+            "showDevDebugOutput": "none"
+        },
+        {
+            "name": "ST-Link: Debug",
+            "cwd": "${workspaceFolder}",
+            "executable": "${command:cmake.launchTargetPath}",
+            "servertype": "stutil",
+            "request": "launch",
+            "type": "cortex-debug",
+            "device": "STM32F042K6",
+            "runToEntryPoint": "main",
+            "interface": "swd",
+            "showDevDebugOutput": "none"
+        },
+        {
+            "name": "ST-Link: Attach",
+            "cwd": "${workspaceFolder}",
+            "executable": "${command:cmake.launchTargetPath}",
+            "servertype": "stutil",
+            "request": "attach",
+            "type": "cortex-debug",
+            "device": "STM32F042K6",
+            "interface": "swd",
+            "showDevDebugOutput": "none"
+        }
+    ]
+}

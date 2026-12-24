@@ -1,0 +1,96 @@
+cmake_minimum_required(VERSION 3.12)
+
+################################################################################
+# Customize
+set(BINARY stm-scal)
+message("Project name: ${BINARY}")
+
+set(OPENCM3_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../vendor/libopencm3")
+
+# Build type: Debug, Release
+if ("${CMAKE_BUILD_TYPE}" STREQUAL "")
+    set(CMAKE_BUILD_TYPE Debug)
+endif()
+message("Build type: ${CMAKE_BUILD_TYPE}")
+
+################################################################################
+# Export CMake commands to load into Visual Studio Code
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+################################################################################
+# ARM specific setup, must precede project() so compiler detection uses it
+include(./toolchain-arm-none-eabi.cmake)
+
+################################################################################
+# Setup project
+project(${BINARY})
+
+################################################################################
+# Device, e.g. STM32L476RG -> stm32l4.cmake + stm32l476rg.ld
+set(DEVICE STM32F042K6 CACHE STRING "Target device")
+string(TOLOWER ${DEVICE} DEVICE_LC)
+string(SUBSTRING ${DEVICE_LC} 0 7 DEVICE_FAMILY)
+message("Device: ${DEVICE}")
+
+set(FAMILY_CMAKE "${CMAKE_CURRENT_SOURCE_DIR}/${DEVICE_FAMILY}.cmake")
+set(LINKER_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/${DEVICE_LC}.ld")
+foreach(f ${FAMILY_CMAKE} ${LINKER_SCRIPT})
+    if(NOT EXISTS ${f})
+        message(FATAL_ERROR "${f} not found for DEVICE=${DEVICE}")
+    endif()
+endforeach()
+
+# MPU series (uses LINKER_SCRIPT, so include after it is set)
+include(${FAMILY_CMAKE})
+
+################################################################################
+# Linker setup
+string(TOLOWER ${MCU_FAMILY} MCU_LIBNAME)
+
+################################################################################
+# Files
+add_executable(${BINARY}
+    ../src/firmware.c
+    ../src/analog.c
+    ../src/usb.c
+    ../src/eeprom.c
+    ../src/led.c
+    ../src/status.c
+    ../src/switch.c
+    ../src/spi_flash.c
+)
+
+target_include_directories(${BINARY} PRIVATE
+    ${OPENCM3_DIR}/include
+    ${OPENCM3_DIR}/lib/usb
+    ../include
+)
+
+target_compile_definitions(${BINARY} PRIVATE
+    $<$<CONFIG:Debug>:DEBUG>
+    ${MCU_FAMILY}
+)
+
+target_compile_options(${BINARY} PRIVATE
+    -MD
+    -Wundef
+    $<$<COMPILE_LANGUAGE:CXX>:
+        -Wconversion
+        -Wno-volatile
+        -Wold-style-cast
+        -Wuseless-cast
+        -Wsuggest-override
+        -Weffc++
+        -Wredundant-decls
+    >
+)
+
+target_link_libraries(${BINARY} PRIVATE
+    -L${OPENCM3_DIR}/lib
+    -lopencm3_${MCU_LIBNAME}
+    -lm
+)
+
+print_section_sizes(${BINARY})
+create_hex_output(${BINARY})
+create_bin_output(${BINARY})
